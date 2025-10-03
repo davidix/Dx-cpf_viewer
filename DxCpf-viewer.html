@@ -83,6 +83,95 @@
       --code-bg: #f3f4f6;
       --code-fg: #374151;
     }
+    
+    /* Minimal theme responsive cards */
+    [data-theme="minimal"] .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    
+    @media (min-width: 768px) {
+      [data-theme="minimal"] .cards {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      [data-theme="minimal"] .cards {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+    
+    @media (min-width: 1200px) {
+      [data-theme="minimal"] .cards {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+    }
+    
+    @media (min-width: 1400px) {
+      [data-theme="minimal"] .cards {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+    
+    /* Minimal theme compact card styling */
+    [data-theme="minimal"] .card-row {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      box-shadow: none;
+    }
+    
+    [data-theme="minimal"] .card-kv {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      font-size: 13px;
+    }
+    
+    [data-theme="minimal"] .card-kv .k {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    [data-theme="minimal"] .owner {
+      padding: 6px;
+      margin-bottom: 6px;
+      border-radius: 4px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+    
+    [data-theme="minimal"] .owner .avatar {
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+    }
+    
+    [data-theme="minimal"] .owner-name {
+      font-size: 13px;
+    }
+    
+    [data-theme="minimal"] .owner-sub {
+      font-size: 11px;
+    }
+    
+    [data-theme="minimal"] .row-actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+    }
+    
+    [data-theme="minimal"] .row-actions .btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 4px;
+    }
 
     /* Theme: Colorful */
     [data-theme="colorful"] {
@@ -162,6 +251,7 @@
 
     /* Top bar */
     .topbar {
+      box-shadow: 0px 0px 11px -1px #2b2b2b;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -710,7 +800,9 @@
                 <tr v-for="(row, idx) in pagedRows" :key="row.__rowId" @click="openModal(row)" style="cursor:pointer;">
                   <td v-for="col in visibleColumns" :key="col">
                     <template v-if="isUrl(row[col])">
-                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>{{ row[col] }}</a>
+                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>
+                        {{ showShortLinks ? 'Go to link' : row[col] }}
+                      </a>
                     </template>
                     <template v-else>
                       <span>{{ cellText(row[col]) }}</span>
@@ -748,7 +840,9 @@
                   <div class="k">{{ col }}</div>
                   <div>
                     <template v-if="isUrl(row[col])">
-                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>{{ row[col] }}</a>
+                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>
+                        {{ showShortLinks ? 'Go to link' : row[col] }}
+                      </a>
                     </template>
                     <template v-else>
                       {{ cellText(row[col]) }}
@@ -849,6 +943,19 @@
                   <div class="theme-name">Colorful</div>
                   <div class="theme-desc">Vibrant and fun</div>
                 </div>
+              </div>
+            </div>
+            
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+              <h3 style="margin: 0 0 8px 0; font-size: 16px;">Display Settings</h3>
+              <p style="margin: 0 0 12px 0; color: var(--muted); font-size: 14px;">Customize how data is displayed</p>
+              
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-elev); border-radius: 8px; margin-bottom: 16px;">
+                <input type="checkbox" id="shortLinks" v-model="showShortLinks" @change="toggleShortLinks" />
+                <label for="shortLinks" style="cursor: pointer; font-size: 14px;">
+                  <strong>Show "Go to link" instead of full URLs</strong>
+                  <div style="color: var(--muted); font-size: 12px; margin-top: 2px;">Makes links more readable in cards and tables</div>
+                </label>
               </div>
             </div>
             
@@ -981,6 +1088,7 @@
         const showSettings = ref(false);
         const currentTheme = ref(localStorage.getItem('jsonViewer.theme') || 'auto');
         const copyMessages = ref(new Map()); // Track copy messages per row
+        const showShortLinks = ref(localStorage.getItem('jsonViewer.showShortLinks') === 'true');
 
         const isArrayRoot = computed(() => Array.isArray(rawData.value));
         const isObjectRoot = computed(() => rawData.value && !Array.isArray(rawData.value) && typeof rawData.value === 'object');
@@ -1429,6 +1537,11 @@
             root.setAttribute('data-theme', theme);
           }
         }
+
+        // Short links setting
+        function toggleShortLinks() {
+          localStorage.setItem('jsonViewer.showShortLinks', showShortLinks.value);
+        }
         const prettyModalJson = computed(() => {
           if (!modalRow.value) return '';
           try { return JSON.stringify(stripMeta(modalRow.value), null, 2); } catch { return String(modalRow.value); }
@@ -1495,6 +1608,7 @@
           showModal, modalRow, openModal, closeModal, prettyModalJson, copyCurrentRow,
           showSettings, openSettings, closeSettings, currentTheme, setTheme,
           copyMessages, clearAllData, clearDataAndShowDropzone,
+          showShortLinks, toggleShortLinks,
           downloadFiltered
         };
       }
