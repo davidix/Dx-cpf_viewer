@@ -23,8 +23,85 @@
       --code-bg: #0b1020;
       --code-fg: #e5e7eb;
     }
+
+    /* Theme: Dark */
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --bg-elev: #0f172a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-600: #3b82f6;
+      --border: #1f2937;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.35);
+      --code-bg: #050816;
+      --code-fg: #e5e7eb;
+    }
+
+    /* Theme: Light */
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-elev: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #3b82f6;
+      --primary-600: #2563eb;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+      --code-bg: #f1f5f9;
+      --code-fg: #334155;
+    }
+
+    /* Theme: Modern */
+    [data-theme="modern"] {
+      --bg: #fafbfc;
+      --bg-elev: #ffffff;
+      --text: #2d3748;
+      --muted: #718096;
+      --primary: #667eea;
+      --primary-600: #5a67d8;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px rgba(0,0,0,0.07), 0 10px 15px rgba(0,0,0,0.05);
+      --card-radius: 16px;
+      --btn-radius: 12px;
+      --code-bg: #2d3748;
+      --code-fg: #e2e8f0;
+    }
+
+    /* Theme: Minimal */
+    [data-theme="minimal"] {
+      --bg: #ffffff;
+      --bg-elev: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #000000;
+      --primary-600: #374151;
+      --border: #d1d5db;
+      --shadow: 0 1px 2px rgba(0,0,0,0.05);
+      --card-radius: 8px;
+      --btn-radius: 6px;
+      --code-bg: #f3f4f6;
+      --code-fg: #374151;
+    }
+
+    /* Theme: Colorful */
+    [data-theme="colorful"] {
+      --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --bg-elev: rgba(255, 255, 255, 0.95);
+      --text: #2d3748;
+      --muted: #718096;
+      --primary: #e53e3e;
+      --primary-600: #c53030;
+      --border: rgba(255, 255, 255, 0.3);
+      --shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+      --card-radius: 20px;
+      --btn-radius: 16px;
+      --code-bg: #2d3748;
+      --code-fg: #e2e8f0;
+    }
+
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme]) {
         --bg: #0b1020;
         --bg-elev: #0f172a;
         --text: #e5e7eb;
@@ -44,6 +121,43 @@
       font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
+    }
+    
+    /* Handle gradient backgrounds */
+    [data-theme="colorful"] body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+    }
+    
+    /* Colorful theme special styling */
+    [data-theme="colorful"] .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    [data-theme="colorful"] .topbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+    }
+    [data-theme="colorful"] .btn {
+      background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+      border: none;
+      color: white;
+      font-weight: 700;
+    }
+    [data-theme="colorful"] .btn:hover {
+      background: linear-gradient(135deg, #c53030 0%, #9c2626 100%);
+      transform: translateY(-1px);
+    }
+    [data-theme="colorful"] .btn.secondary {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    [data-theme="colorful"] .btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-1px);
     }
 
     /* Top bar */
@@ -283,13 +397,50 @@
 
     /* Hidden file input */
     input[type=file] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    /* Settings modal */
+    .settings-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      z-index: 50;
+    }
+    .settings-content {
+      width: min(500px, 100%);
+      max-height: 80vh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: grid; grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .settings-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .settings-body { padding: 20px; overflow: auto; }
+    .settings-footer { display: flex; gap: 8px; justify-content: flex-end; padding: 16px 20px; border-top: 1px solid var(--border); background: var(--bg); }
+
+    /* Theme selector */
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .theme-option {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border: 2px solid var(--border); border-radius: 12px;
+      cursor: pointer; transition: all 0.2s ease;
+      background: var(--bg-elev);
+    }
+    .theme-option:hover { border-color: var(--primary); }
+    .theme-option.active { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 10%, var(--bg)); }
+    .theme-preview {
+      width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .theme-name { font-weight: 600; }
+    .theme-desc { font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="title">JSON Viewer</div>
+        <div class="title">Dx-cpf Viewer</div>
         <div class="controls">
           <button class="btn" @click="triggerFilePick" aria-label="Import JSON">
             <span class="icon">📂</span> Import JSON
@@ -297,6 +448,9 @@
           <input ref="fileInput" type="file" accept=".json,application/json" @change="onFilePicked" />
           <button v-if="folderSupported" class="btn secondary" @click="openFolder" aria-label="Open Folder">
             <span class="icon">📁</span> Open Folder
+          </button>
+          <button class="btn secondary" @click="openSettings" aria-label="Settings">
+            <span class="icon">⚙️</span> Settings
           </button>
         </div>
         <div class="input" role="search" aria-label="Global search">
@@ -488,6 +642,9 @@
                 </div>
               </div>
               <div class="row-actions">
+                <button class="btn secondary" @click.stop="copyCardFormat(row)">
+                  {{ copyMessages.get(row.__rowId) || 'Copy' }}
+                </button>
                 <button class="btn secondary" @click.stop="openModal(row)">View JSON</button>
               </div>
             </div>
@@ -526,6 +683,70 @@
           <pre class="code">{{ prettyModalJson }}</pre>
         </div>
         <div class="modal-footer">
+          <span style="color:var(--muted); font-size: 13px;">Press Esc to close</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div v-if="showSettings" class="settings-modal" @click.self="closeSettings" @keydown.esc.window="closeSettings" tabindex="-1">
+      <div class="settings-content" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="settings-header">
+          <strong>Settings</strong>
+          <button class="btn" @click="closeSettings">Close</button>
+        </div>
+        <div class="settings-body">
+          <div>
+            <h3 style="margin: 0 0 8px 0; font-size: 16px;">Theme</h3>
+            <p style="margin: 0 0 12px 0; color: var(--muted); font-size: 14px;">Choose your preferred theme</p>
+            <div class="theme-grid">
+              <div class="theme-option" :class="{ active: currentTheme === 'light' }" @click="setTheme('light')">
+                <div class="theme-preview" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); color: #1e293b;">☀️</div>
+                <div>
+                  <div class="theme-name">Light</div>
+                  <div class="theme-desc">Clean and bright</div>
+                </div>
+              </div>
+              <div class="theme-option" :class="{ active: currentTheme === 'dark' }" @click="setTheme('dark')">
+                <div class="theme-preview" style="background: linear-gradient(135deg, #0b1020 0%, #0f172a 100%); color: #e5e7eb;">🌙</div>
+                <div>
+                  <div class="theme-name">Dark</div>
+                  <div class="theme-desc">Easy on the eyes</div>
+                </div>
+              </div>
+              <div class="theme-option" :class="{ active: currentTheme === 'modern' }" @click="setTheme('modern')">
+                <div class="theme-preview" style="background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%); color: #2d3748;">✨</div>
+                <div>
+                  <div class="theme-name">Modern</div>
+                  <div class="theme-desc">Sleek and contemporary</div>
+                </div>
+              </div>
+              <div class="theme-option" :class="{ active: currentTheme === 'minimal' }" @click="setTheme('minimal')">
+                <div class="theme-preview" style="background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); color: #111827;">⚪</div>
+                <div>
+                  <div class="theme-name">Minimal</div>
+                  <div class="theme-desc">Simple and clean</div>
+                </div>
+              </div>
+              <div class="theme-option" :class="{ active: currentTheme === 'colorful' }" @click="setTheme('colorful')">
+                <div class="theme-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">🌈</div>
+                <div>
+                  <div class="theme-name">Colorful</div>
+                  <div class="theme-desc">Vibrant and fun</div>
+                </div>
+              </div>
+            </div>
+            
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+              <h3 style="margin: 0 0 8px 0; font-size: 16px;">Data Management</h3>
+              <p style="margin: 0 0 12px 0; color: var(--muted); font-size: 14px;">Clear saved data and settings</p>
+              <button class="btn secondary" @click="clearAllData" style="background: var(--danger); color: white; border-color: var(--danger);">
+                Clear All Data
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-footer">
           <span style="color:var(--muted); font-size: 13px;">Press Esc to close</span>
         </div>
       </div>
@@ -642,6 +863,9 @@
         const currentPage = ref(1);
         const showModal = ref(false);
         const modalRow = ref(null);
+        const showSettings = ref(false);
+        const currentTheme = ref(localStorage.getItem('jsonViewer.theme') || 'auto');
+        const copyMessages = ref(new Map()); // Track copy messages per row
 
         const isArrayRoot = computed(() => Array.isArray(rawData.value));
         const isObjectRoot = computed(() => rawData.value && !Array.isArray(rawData.value) && typeof rawData.value === 'object');
@@ -865,6 +1089,72 @@
           return 'https://wa.me/' + num.replace(/^\+/, '');
         }
 
+        // Copy card format: Link, Prop Name, Owner, Mobile
+        async function copyCardFormat(row) {
+          const owner = ownerInfo(row);
+          const link = findLinkField(row);
+          const propName = findPropertyNameField(row);
+          
+          const format = [
+            `Link: ${link || 'N/A'}`,
+            `Prop Name: ${propName || 'N/A'}`,
+            `Owner: ${owner?.name || 'N/A'}`,
+            `Mobile: ${owner?.mobile || 'N/A'}`
+          ].join('\n');
+          
+          try {
+            await navigator.clipboard.writeText(format);
+            copyMessages.value.set(row.__rowId, 'Copied!');
+            setTimeout(() => { 
+              copyMessages.value.delete(row.__rowId);
+            }, 2000);
+          } catch (err) {
+            copyMessages.value.set(row.__rowId, 'Copy failed');
+            setTimeout(() => { 
+              copyMessages.value.delete(row.__rowId);
+            }, 2000);
+          }
+        }
+        
+        function findLinkField(row) {
+          // Debug: Log all available fields
+          console.log('Available fields:', Object.keys(row));
+          
+          // Look for common link field names
+          const linkFields = ['bayutlink', 'link', 'url', 'propertyLink', 'property_link', 'listingUrl', 'listing_url'];
+          for (const field of linkFields) {
+            console.log(`Checking field "${field}":`, row[field]);
+            if (row[field] && typeof row[field] === 'string' && row[field].startsWith('http')) {
+              console.log(`Found link in field "${field}":`, row[field]);
+              return row[field];
+            }
+          }
+          
+          // Also check for any field that contains 'link' or 'url' in the name
+          for (const [key, value] of Object.entries(row)) {
+            if (key.toLowerCase().includes('link') || key.toLowerCase().includes('url')) {
+              console.log(`Found potential link field "${key}":`, value);
+              if (value && typeof value === 'string' && value.startsWith('http')) {
+                console.log(`Using link field "${key}":`, value);
+                return value;
+              }
+            }
+          }
+          
+          return '';
+        }
+        
+        function findPropertyNameField(row) {
+          // Look for common property name field names
+          const nameFields = ['propertyName', 'property_name', 'title', 'name', 'propertyTitle', 'property_title'];
+          for (const field of nameFields) {
+            if (row[field] && typeof row[field] === 'string') {
+              return row[field];
+            }
+          }
+          return '';
+        }
+
         function triggerFilePick() { fileInput.value && fileInput.value.click(); }
         function onFilePicked(e) {
           const f = e.target.files && e.target.files[0];
@@ -891,6 +1181,7 @@
               stats.size = file.size || text.length;
               stats.sizeHuman = humanSize(stats.size);
               afterDataLoaded();
+              saveData(); // Save new data to localStorage
             } catch (err) {
               errorMessage.value = 'Invalid JSON: ' + (err && err.message ? err.message : 'Parse error');
               rawData.value = null;
@@ -945,9 +1236,94 @@
           }
         }
 
+        // Load saved data on page refresh
+        function loadSavedData() {
+          const savedData = localStorage.getItem('jsonViewer.data');
+          const savedStats = localStorage.getItem('jsonViewer.stats');
+          
+          if (savedData && savedStats) {
+            try {
+              rawData.value = JSON.parse(savedData);
+              const parsedStats = JSON.parse(savedStats);
+              stats.loaded = parsedStats.loaded;
+              stats.name = parsedStats.name;
+              stats.size = parsedStats.size;
+              stats.sizeHuman = parsedStats.sizeHuman;
+              afterDataLoaded();
+            } catch (err) {
+              console.error('Failed to load saved data:', err);
+            }
+          }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+          if (rawData.value) {
+            localStorage.setItem('jsonViewer.data', JSON.stringify(rawData.value));
+            localStorage.setItem('jsonViewer.stats', JSON.stringify(stats));
+          }
+        }
+
+        // Clear all saved data and reset
+        function clearAllData() {
+          if (confirm('Are you sure you want to clear all data and settings? This cannot be undone.')) {
+            // Clear localStorage
+            localStorage.removeItem('jsonViewer.data');
+            localStorage.removeItem('jsonViewer.stats');
+            localStorage.removeItem('jsonViewer.theme');
+            localStorage.removeItem('jsonViewer.pageSize');
+            localStorage.removeItem('jsonViewer.viewMode');
+            localStorage.removeItem('jsonViewer.visibleCols');
+            
+            // Reset all data
+            rawData.value = null;
+            stats.loaded = false;
+            stats.name = '';
+            stats.size = 0;
+            stats.sizeHuman = '';
+            rows.value = [];
+            columns.value = [];
+            visibleColumnsSet.value = new Set();
+            errorMessage.value = '';
+            
+            // Reset filters and pagination
+            search.value = '';
+            workspaceFilter.value = '';
+            propertyNameFilter.value = '';
+            currentPage.value = 1;
+            sort.key = '';
+            sort.dir = 'asc';
+            
+            // Reset theme to auto
+            currentTheme.value = 'auto';
+            applyTheme('auto');
+            
+            closeSettings();
+          }
+        }
+
         // Modal
         function openModal(row) { modalRow.value = row; showModal.value = true; }
         function closeModal() { showModal.value = false; modalRow.value = null; }
+
+        // Settings modal
+        function openSettings() { showSettings.value = true; }
+        function closeSettings() { showSettings.value = false; }
+
+        // Theme switching
+        function setTheme(theme) {
+          currentTheme.value = theme;
+          localStorage.setItem('jsonViewer.theme', theme);
+          applyTheme(theme);
+        }
+        function applyTheme(theme) {
+          const root = document.documentElement;
+          if (theme === 'auto') {
+            root.removeAttribute('data-theme');
+          } else {
+            root.setAttribute('data-theme', theme);
+          }
+        }
         const prettyModalJson = computed(() => {
           if (!modalRow.value) return '';
           try { return JSON.stringify(stripMeta(modalRow.value), null, 2); } catch { return String(modalRow.value); }
@@ -988,6 +1364,10 @@
 
         onMounted(() => {
           window.addEventListener('keydown', onKeydown);
+          // Apply saved theme on mount
+          applyTheme(currentTheme.value);
+          // Load saved data on mount
+          loadSavedData();
         });
 
         watch([search, () => sort.key, () => sort.dir, workspaceFilter, propertyNameFilter], () => { currentPage.value = 1; });
@@ -1005,10 +1385,12 @@
           triggerFilePick, onFilePicked, onDrop,
           folderSupported, folderHandle, folderFiles, folderSearch, filteredFolderFiles, openFolder, refreshFolder, openFolderFile,
           toggleColumn, showAllColumns, sortBy, cellText, isUrl,
-          ownerInfo, initials, telHref, whatsHref,
+          ownerInfo, initials, telHref, whatsHref, copyCardFormat,
           goToPage, persistPageSize,
           toggleViewMode,
           showModal, modalRow, openModal, closeModal, prettyModalJson, copyCurrentRow,
+          showSettings, openSettings, closeSettings, currentTheme, setTheme,
+          copyMessages, clearAllData,
           downloadFiltered
         };
       }
