@@ -173,10 +173,22 @@
       max-width: 1200px;
       margin: 0 auto;
       padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 1fr auto auto;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
+    }
+    
+    .topbar-main {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      gap: 12px;
+    }
+    
+    .topbar-search {
+      display: flex;
+      justify-content: center;
+      width: 100%;
     }
     .title {
       font-weight: 700;
@@ -208,16 +220,27 @@
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: var(--btn-radius);
-      padding: 8px 10px;
-      gap: 8px;
+      padding: 12px 16px;
+      gap: 12px;
       box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      max-width: 500px;
+      width: 100%;
+    }
+    .input:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
     .input input {
       background: transparent;
       border: none;
       outline: none;
       color: var(--text);
-      width: 220px;
+      width: 100%;
+      font-size: 16px;
+    }
+    .input input::placeholder {
+      color: var(--muted);
     }
 
     /* Layout */
@@ -292,8 +315,112 @@
       padding: 8px;
       z-index: 20;
     }
-    .col-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+    
+    /* Mobile popover adjustments */
+    @media (max-width: 768px) {
+      .popover-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        padding: 20px;
+        z-index: 1000;
+        margin: 0;
+        transform: none;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      
+      .popover-panel::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.1);
+        z-index: -1;
+      }
+      
+      .popover-panel .col-item {
+        padding: 16px 12px;
+        font-size: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      
+      .popover-panel .col-item:last-child {
+        border-bottom: none;
+      }
+      
+      .popover-panel > div:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 16px;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 16px;
+        flex-shrink: 0;
+      }
+      
+      .popover-panel > div:first-child button {
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      
+      .popover-panel .mobile-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--danger);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+        cursor: pointer;
+        z-index: 1001;
+        display: block !important;
+      }
+      
+      .popover-panel > div:last-child {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0;
+      }
+    }
+    .col-item { 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      padding: 6px 8px; 
+      border-radius: 8px; 
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
     .col-item:hover { background: var(--bg-elev); }
+    
+    /* Mobile column items */
+    @media (max-width: 768px) {
+      .col-item { 
+        padding: 12px 8px; 
+        min-height: 44px; /* Better touch target */
+        font-size: 14px;
+      }
+      .col-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+      }
+    }
 
     /* Table */
     .table-wrap {
@@ -420,6 +547,25 @@
 
     /* Theme selector */
     .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    
+    /* Mobile responsive adjustments */
+    @media (max-width: 768px) {
+      .theme-grid { grid-template-columns: repeat(2, 1fr); }
+      .col-item { padding: 8px; }
+      .col-item span { font-size: 11px; }
+      .topbar-main { flex-direction: column; gap: 8px; }
+      .controls { width: 100%; justify-content: center; }
+      .input { max-width: 100%; }
+    }
+    
+    @media (max-width: 480px) {
+      .theme-grid { grid-template-columns: 1fr; }
+      .row-controls { flex-direction: column; align-items: stretch; gap: 8px; }
+      .row-controls > * { width: 100%; }
+      .topbar-inner { padding: 8px 12px; }
+      .input { padding: 10px 12px; }
+      .input input { font-size: 14px; }
+    }
     .theme-option {
       display: flex; align-items: center; gap: 12px; padding: 12px;
       border: 2px solid var(--border); border-radius: 12px;
@@ -440,29 +586,31 @@
   <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="title">Dx-cpf Viewer</div>
-        <div class="controls">
-          <button class="btn" @click="triggerFilePick" aria-label="Import JSON">
-            <span class="icon">📂</span> Import JSON
-          </button>
-          <input ref="fileInput" type="file" accept=".json,application/json" @change="onFilePicked" />
-          <button v-if="folderSupported" class="btn secondary" @click="openFolder" aria-label="Open Folder">
-            <span class="icon">📁</span> Open Folder
-          </button>
-          <button class="btn secondary" @click="openSettings" aria-label="Settings">
-            <span class="icon">⚙️</span> Settings
-          </button>
+        <div class="topbar-main">
+          <div class="title">Dx-cpf Viewer</div>
+          <div class="controls">
+            <button class="btn" @click="triggerFilePick" aria-label="Import JSON">
+              <span class="icon">📂</span> Import JSON
+            </button>
+            <input ref="fileInput" type="file" accept=".json,application/json" @change="onFilePicked" />
+            <button class="btn secondary" @click="openSettings" aria-label="Settings">
+              <span class="icon">⚙️</span> Settings
+            </button>
+          </div>
         </div>
-        <div class="input" role="search" aria-label="Global search">
-          <span class="icon">🔎</span>
-          <input ref="searchInput" v-model.trim="search" :placeholder="searchPlaceholder" @keydown.stop @keydown.esc.prevent="search='';" />
+        <div class="topbar-search" v-if="stats.loaded">
+          <div class="input" role="search" aria-label="Global search">
+            <span class="icon">🔎</span>
+            <input ref="searchInput" v-model.trim="search" :placeholder="searchPlaceholder" @keydown.stop @keydown.esc.prevent="search='';" />
+            <button v-if="search" class="btn secondary" @click="search=''" style="padding: 4px 8px; font-size: 12px;">Clear</button>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="container">
-      <!-- Dropzone / Import card -->
-      <section class="card" v-cloak>
+      <!-- Dropzone / Import card - only show when no data loaded -->
+      <section class="card" v-if="!stats.loaded" v-cloak>
         <div class="card-body">
           <div class="dropzone" :class="{ dragover: isDragOver }"
                @dragenter.prevent="isDragOver=true"
@@ -475,60 +623,25 @@
             </div>
           </div>
           <div v-if="errorMessage" class="error" style="margin-top:12px">{{ errorMessage }}</div>
-          <div v-if="stats.loaded" class="stats" style="margin-top:12px">
+        </div>
+      </section>
+
+      <!-- Stats card - only show when data is loaded -->
+      <section class="card" v-if="stats.loaded" v-cloak>
+        <div class="card-body">
+          <div class="stats">
             <div class="stat">File: <strong>{{ stats.name }}</strong></div>
             <div class="stat">Size: <strong>{{ stats.sizeHuman }}</strong></div>
             <div class="stat" v-if="isArrayRoot">Rows: <strong>{{ rows.length }}</strong></div>
             <div class="stat" v-if="isArrayRoot">Keys: <strong>{{ columns.length }}</strong></div>
             <div class="stat" v-if="!isArrayRoot">Root Type: <strong>Object</strong></div>
+            <div class="stat">
+              <button class="btn secondary" @click="clearDataAndShowDropzone">Load New File</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Folder JSON files -->
-      <section v-if="folderSupported && (folderHandle || folderFiles.length)" class="card">
-        <div class="card-body">
-          <div class="row-controls" style="margin-bottom:10px; justify-content: space-between;">
-            <div style="display:flex; gap:8px; align-items:center;">
-              <strong>Folder JSON files</strong>
-              <span v-if="folderFiles.length" style="color:var(--muted); font-size:13px;">({{ folderFiles.length }})</span>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn secondary" @click="openFolder">Change Folder</button>
-              <button class="btn secondary" @click="refreshFolder" :disabled="!folderHandle">Refresh</button>
-            </div>
-          </div>
-          <div class="row-controls" style="margin-bottom:10px;">
-            <div class="input" style="box-shadow:none;">
-              <span class="icon">🔎</span>
-              <input v-model.trim="folderSearch" placeholder="Search filenames" />
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>File</th>
-                  <th>Size</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="f in filteredFolderFiles" :key="f.name">
-                  <td>{{ f.name }}</td>
-                  <td>{{ humanSize(f.size) }}</td>
-                  <td style="text-align:right;">
-                    <button class="btn secondary" @click.stop="openFolderFile(f)">Load</button>
-                  </td>
-                </tr>
-                <tr v-if="!filteredFolderFiles.length">
-                  <td colspan="3" style="color:var(--muted)">No JSON files</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
 
       <!-- Array Table View -->
       <section v-if="isArrayRoot" class="card">
@@ -538,12 +651,14 @@
               <button class="btn secondary" @click="showCols = !showCols" aria-haspopup="true" :aria-expanded="showCols">
                 Columns
               </button>
-              <div class="popover-panel" v-if="showCols" v-outside="() => (showCols = false)">
+              <div class="popover-panel" v-if="showCols" v-outside="() => (showCols = false)" @click.self="showCols = false">
+                <button class="mobile-close" @click="showCols = false" style="display: none;">✕</button>
                 <div style="display:flex; justify-content: space-between; align-items:center; padding:6px 6px 10px 6px;">
                   <strong style="font-size:13px">Visible Columns</strong>
                   <div style="display:flex; gap:6px;">
                     <button class="page-btn" @click="showAllColumns(true)">All</button>
                     <button class="page-btn" @click="showAllColumns(false)">None</button>
+                    <button class="page-btn" @click="showCols = false" style="background: var(--danger); color: white; border-color: var(--danger);">✕</button>
                   </div>
                 </div>
                 <div>
@@ -874,16 +989,6 @@
 
         const visibleColumns = computed(() => columns.value.filter(c => visibleColumnsSet.value.has(c)));
 
-        // Folder browsing state (File System Access API)
-        const folderSupported = !!(window.showDirectoryPicker);
-        const folderHandle = ref(null);
-        const folderFiles = ref([]); // { name, size, handle }
-        const folderSearch = ref('');
-        const filteredFolderFiles = computed(() => {
-          const term = folderSearch.value.toLowerCase();
-          if (!term) return folderFiles.value;
-          return folderFiles.value.filter(f => f.name.toLowerCase().includes(term));
-        });
 
         function guessWorkspaceColumn() {
           const lower = columns.value.map(c => [c, String(c).toLowerCase()]);
@@ -1190,32 +1295,6 @@
           reader.readAsText(file);
         }
 
-        // Open and list a folder's JSON files
-        async function openFolder() {
-          try {
-            const handle = await window.showDirectoryPicker();
-            folderHandle.value = handle;
-            await refreshFolder();
-          } catch (e) { /* user cancelled */ }
-        }
-        async function refreshFolder() {
-          if (!folderHandle.value) return;
-          const files = [];
-          for await (const [name, entry] of folderHandle.value.entries()) {
-            if (entry.kind === 'file' && name.toLowerCase().endsWith('.json')) {
-              const file = await entry.getFile();
-              files.push({ name, size: file.size, handle: entry });
-            }
-          }
-          files.sort((a,b)=>a.name.localeCompare(b.name));
-          folderFiles.value = files;
-        }
-        async function openFolderFile(f) {
-          try {
-            const file = await f.handle.getFile();
-            readFile(file);
-          } catch {}
-        }
 
         function humanSize(bytes) {
           const kb = 1024, mb = kb * 1024;
@@ -1262,6 +1341,32 @@
             localStorage.setItem('jsonViewer.data', JSON.stringify(rawData.value));
             localStorage.setItem('jsonViewer.stats', JSON.stringify(stats));
           }
+        }
+
+        // Clear data and show dropzone (for "Load New File" button)
+        function clearDataAndShowDropzone() {
+          // Clear current data but keep settings
+          rawData.value = null;
+          stats.loaded = false;
+          stats.name = '';
+          stats.size = 0;
+          stats.sizeHuman = '';
+          rows.value = [];
+          columns.value = [];
+          visibleColumnsSet.value = new Set();
+          errorMessage.value = '';
+          
+          // Reset filters and pagination
+          search.value = '';
+          workspaceFilter.value = '';
+          propertyNameFilter.value = '';
+          currentPage.value = 1;
+          sort.key = '';
+          sort.dir = 'asc';
+          
+          // Clear saved data from localStorage
+          localStorage.removeItem('jsonViewer.data');
+          localStorage.removeItem('jsonViewer.stats');
         }
 
         // Clear all saved data and reset
@@ -1383,14 +1488,13 @@
           workspaceColName, propertyNameColName, workspaceFilter, propertyNameFilter, workspaceOptions,
           searchPlaceholder,
           triggerFilePick, onFilePicked, onDrop,
-          folderSupported, folderHandle, folderFiles, folderSearch, filteredFolderFiles, openFolder, refreshFolder, openFolderFile,
           toggleColumn, showAllColumns, sortBy, cellText, isUrl,
           ownerInfo, initials, telHref, whatsHref, copyCardFormat,
           goToPage, persistPageSize,
           toggleViewMode,
           showModal, modalRow, openModal, closeModal, prettyModalJson, copyCurrentRow,
           showSettings, openSettings, closeSettings, currentTheme, setTheme,
-          copyMessages, clearAllData,
+          copyMessages, clearAllData, clearDataAndShowDropzone,
           downloadFiltered
         };
       }
