@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dx-cpf Viewer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-elev: #f7f7f8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-600: #1d4ed8;
+      --border: #e5e7eb;
+      --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.06);
+      --card-radius: 12px;
+      --btn-radius: 10px;
+      --focus: 0 0 0 3px rgba(37,99,235,0.25);
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --code-bg: #0b1020;
+      --code-fg: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1020;
+        --bg-elev: #0f172a;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-600: #3b82f6;
+        --border: #1f2937;
+        --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.35);
+        --code-bg: #050816;
+        --code-fg: #e5e7eb;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: saturate(180%) blur(8px);
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .title {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: var(--btn-radius);
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover { background: var(--primary-600); }
+    .btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.secondary:hover { background: var(--bg-elev); }
+    .icon { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; margin-right: 6px; }
+
+    .input {
+      display: flex;
+      align-items: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--btn-radius);
+      padding: 8px 10px;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .input input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      width: 220px;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 16px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+    }
+    .card-body { padding: 16px; }
+
+    /* Drop zone */
+    .dropzone {
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      border: 2px dashed var(--border);
+      border-radius: var(--card-radius);
+      background: var(--bg-elev);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      text-align: center;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: color-mix(in oklab, var(--bg-elev) 80%, var(--primary) 20%); transform: scale(1.01); }
+    .drop-title { font-weight: 700; margin-bottom: 6px; }
+    .drop-subtle { color: var(--muted); font-size: 14px; }
+
+    /* Stats */
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Controls row */
+    .row-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .select {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: var(--btn-radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Column toggle popover */
+    .popover {
+      position: relative;
+    }
+    .popover-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      max-height: 320px;
+      overflow: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 8px;
+      z-index: 20;
+    }
+    .col-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+    .col-item:hover { background: var(--bg-elev); }
+
+    /* Table */
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    thead th {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14px;
+    }
+    tbody tr:hover { background: var(--bg-elev); }
+    .sortable { display: inline-flex; align-items: center; gap: 6px; }
+    .sort-caret { opacity: 0.4; font-size: 12px; }
+    .sort-active { opacity: 1; color: var(--primary); }
+
+    /* Cards list (usable on any screen size) */
+    .cards { display: grid; gap: 12px; }
+    .card-row {
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+    .card-kv { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 14px; }
+    .card-kv .k { color: var(--muted); font-size: 12px; }
+    .row-actions { margin-top: 8px; display: flex; justify-content: flex-end; }
+
+    /* Owner section inside cards */
+    .owner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; margin-bottom: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .owner .avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-size: 14px; }
+    .owner-name { font-weight: 700; }
+    .owner-sub { color: var(--muted); font-size: 13px; }
+    .owner-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .owner-links a { color: var(--primary); text-decoration: none; }
+    .owner-links a:hover { text-decoration: underline; }
+
+    /* Responsive table -> cards on small screens */
+    @media (max-width: 720px) {
+      .table-wrap { border: none; box-shadow: none; }
+    }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .page-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .page-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      width: min(900px, 100%);
+      max-height: 85vh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: grid; grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .modal-body { padding: 0; overflow: auto; background: var(--code-bg); color: var(--code-fg); }
+    pre.code { margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12.5px; }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+
+    /* Error */
+    .error {
+      background: color-mix(in oklab, var(--danger) 12%, var(--bg));
+      color: var(--text);
+      border: 1px solid color-mix(in oklab, var(--danger) 40%, var(--border));
+      padding: 10px 12px; border-radius: 10px;
+    }
+
+    /* Hidden file input */
+    input[type=file] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title">JSON Viewer</div>
+        <div class="controls">
+          <button class="btn" @click="triggerFilePick" aria-label="Import JSON">
+            <span class="icon">📂</span> Import JSON
+          </button>
+          <input ref="fileInput" type="file" accept=".json,application/json" @change="onFilePicked" />
+          <button v-if="folderSupported" class="btn secondary" @click="openFolder" aria-label="Open Folder">
+            <span class="icon">📁</span> Open Folder
+          </button>
+        </div>
+        <div class="input" role="search" aria-label="Global search">
+          <span class="icon">🔎</span>
+          <input ref="searchInput" v-model.trim="search" :placeholder="searchPlaceholder" @keydown.stop @keydown.esc.prevent="search='';" />
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Dropzone / Import card -->
+      <section class="card" v-cloak>
+        <div class="card-body">
+          <div class="dropzone" :class="{ dragover: isDragOver }"
+               @dragenter.prevent="isDragOver=true"
+               @dragover.prevent
+               @dragleave.prevent="isDragOver=false"
+               @drop.prevent="onDrop">
+            <div>
+              <div class="drop-title">Drop a .json file here</div>
+              <div class="drop-subtle">or click <button class="btn secondary" @click="triggerFilePick">Import JSON</button></div>
+            </div>
+          </div>
+          <div v-if="errorMessage" class="error" style="margin-top:12px">{{ errorMessage }}</div>
+          <div v-if="stats.loaded" class="stats" style="margin-top:12px">
+            <div class="stat">File: <strong>{{ stats.name }}</strong></div>
+            <div class="stat">Size: <strong>{{ stats.sizeHuman }}</strong></div>
+            <div class="stat" v-if="isArrayRoot">Rows: <strong>{{ rows.length }}</strong></div>
+            <div class="stat" v-if="isArrayRoot">Keys: <strong>{{ columns.length }}</strong></div>
+            <div class="stat" v-if="!isArrayRoot">Root Type: <strong>Object</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Folder JSON files -->
+      <section v-if="folderSupported && (folderHandle || folderFiles.length)" class="card">
+        <div class="card-body">
+          <div class="row-controls" style="margin-bottom:10px; justify-content: space-between;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <strong>Folder JSON files</strong>
+              <span v-if="folderFiles.length" style="color:var(--muted); font-size:13px;">({{ folderFiles.length }})</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn secondary" @click="openFolder">Change Folder</button>
+              <button class="btn secondary" @click="refreshFolder" :disabled="!folderHandle">Refresh</button>
+            </div>
+          </div>
+          <div class="row-controls" style="margin-bottom:10px;">
+            <div class="input" style="box-shadow:none;">
+              <span class="icon">🔎</span>
+              <input v-model.trim="folderSearch" placeholder="Search filenames" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Size</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="f in filteredFolderFiles" :key="f.name">
+                  <td>{{ f.name }}</td>
+                  <td>{{ humanSize(f.size) }}</td>
+                  <td style="text-align:right;">
+                    <button class="btn secondary" @click.stop="openFolderFile(f)">Load</button>
+                  </td>
+                </tr>
+                <tr v-if="!filteredFolderFiles.length">
+                  <td colspan="3" style="color:var(--muted)">No JSON files</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Array Table View -->
+      <section v-if="isArrayRoot" class="card">
+        <div class="card-body" v-if="rows.length">
+          <div class="row-controls" style="margin-bottom: 10px;">
+            <div class="popover">
+              <button class="btn secondary" @click="showCols = !showCols" aria-haspopup="true" :aria-expanded="showCols">
+                Columns
+              </button>
+              <div class="popover-panel" v-if="showCols" v-outside="() => (showCols = false)">
+                <div style="display:flex; justify-content: space-between; align-items:center; padding:6px 6px 10px 6px;">
+                  <strong style="font-size:13px">Visible Columns</strong>
+                  <div style="display:flex; gap:6px;">
+                    <button class="page-btn" @click="showAllColumns(true)">All</button>
+                    <button class="page-btn" @click="showAllColumns(false)">None</button>
+                  </div>
+                </div>
+                <div>
+                  <label v-for="col in columns" :key="col" class="col-item">
+                    <input type="checkbox" :checked="visibleColumnsSet.has(col)" @change="toggleColumn(col, $event.target.checked)" />
+                    <span style="font-family: ui-monospace, monospace; font-size: 12px;">{{ col }}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn secondary" @click="toggleViewMode">
+              {{ viewMode === 'table' ? 'Card view' : 'Table view' }}
+            </button>
+
+            <select v-if="workspaceColName" class="select" v-model="workspaceFilter">
+              <option value="">All Workspaces</option>
+              <option v-for="opt in workspaceOptions" :key="opt" :value="opt">{{ opt }}</option>
+            </select>
+
+            <input v-if="propertyNameColName" class="select" v-model.trim="propertyNameFilter" placeholder="Property name" />
+
+            <select class="select" v-model.number="pageSize" @change="persistPageSize">
+              <option :value="10">10 / page</option>
+              <option :value="25">25 / page</option>
+              <option :value="50">50 / page</option>
+              <option :value="100">100 / page</option>
+            </select>
+
+            <button class="btn secondary" @click="downloadFiltered" :disabled="filteredRows.length===0">Download filtered</button>
+          </div>
+
+          <div v-if="viewMode==='table'" class="table-wrap" aria-live="polite">
+            <table>
+              <thead>
+                <tr>
+                  <th v-for="col in visibleColumns" :key="col" @click="sortBy(col)">
+                    <span class="sortable">
+                      {{ col }}
+                      <span class="sort-caret" :class="{ 'sort-active': sort.key === col }">
+                        <span v-if="sort.key === col">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+                        <span v-else>↕</span>
+                      </span>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, idx) in pagedRows" :key="row.__rowId" @click="openModal(row)" style="cursor:pointer;">
+                  <td v-for="col in visibleColumns" :key="col">
+                    <template v-if="isUrl(row[col])">
+                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>{{ row[col] }}</a>
+                    </template>
+                    <template v-else>
+                      <span>{{ cellText(row[col]) }}</span>
+                    </template>
+                  </td>
+                </tr>
+                <tr v-if="pagedRows.length===0">
+                  <td :colspan="visibleColumns.length" style="color:var(--muted)">No results</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div v-if="viewMode==='cards'" class="cards">
+            <div v-for="row in pagedRows" :key="row.__rowId" class="card-row" @click="openModal(row)">
+              <!-- Owner section -->
+              <div class="owner" v-if="ownerInfo(row)" @click.stop>
+                <div class="avatar">{{ initials(ownerInfo(row).name) }}</div>
+                <div style="display:grid; gap:4px;">
+                  <div class="owner-name">{{ ownerInfo(row).name || 'Owner' }}</div>
+                  <div class="owner-links">
+                    <template v-if="ownerInfo(row).mobile">
+                      <a :href="'tel:' + telHref(ownerInfo(row).mobile)" @click.stop>Call {{ ownerInfo(row).mobile }}</a>
+                      <a :href="whatsHref(ownerInfo(row).mobile)" target="_blank" rel="noopener noreferrer" @click.stop>WhatsApp</a>
+                    </template>
+                    <template v-if="ownerInfo(row).email">
+                      <a :href="'mailto:' + ownerInfo(row).email" @click.stop>{{ ownerInfo(row).email }}</a>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <div class="card-kv">
+                <div v-for="col in visibleColumns" :key="col">
+                  <div class="k">{{ col }}</div>
+                  <div>
+                    <template v-if="isUrl(row[col])">
+                      <a :href="row[col]" target="_blank" rel="noopener noreferrer" @click.stop>{{ row[col] }}</a>
+                    </template>
+                    <template v-else>
+                      {{ cellText(row[col]) }}
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button class="btn secondary" @click.stop="openModal(row)">View JSON</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-controls" style="margin-top: 12px; justify-content: space-between;">
+            <div style="color:var(--muted); font-size: 13px;">Showing {{ pageStart + 1 }}–{{ Math.min(pageEnd, filteredRows.length) }} of {{ filteredRows.length }}</div>
+            <div class="pagination">
+              <button class="page-btn" @click="goToPage(currentPage-1)" :disabled="currentPage===1">Prev</button>
+              <button v-for="p in pagesToShow" :key="p" class="page-btn" :class="{ active: p===currentPage }" @click="goToPage(p)">{{ p }}</button>
+              <button class="page-btn" @click="goToPage(currentPage+1)" :disabled="currentPage===totalPages">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Object / Nested Tree View -->
+      <section v-if="isObjectRoot" class="card">
+        <div class="card-body">
+          <json-tree :data="rawData"></json-tree>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal -->
+    <div v-if="showModal" class="modal-backdrop" @click.self="closeModal" @keydown.esc.window="closeModal" tabindex="-1">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Row details">
+        <div class="modal-header">
+          <strong>Record</strong>
+          <div style="display:flex; gap:8px;">
+            <button class="btn secondary" @click="copyCurrentRow">Copy JSON</button>
+            <button class="btn" @click="closeModal">Close</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <pre class="code">{{ prettyModalJson }}</pre>
+        </div>
+        <div class="modal-footer">
+          <span style="color:var(--muted); font-size: 13px;">Press Esc to close</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Templates -->
+  <template id="tpl-json-tree">
+    <div>
+      <tree-node :name="rootName" :value="data" :depth="0"></tree-node>
+    </div>
+  </template>
+  <template id="tpl-tree-node">
+    <div :style="{ marginLeft: depth ? '12px' : '0' }">
+      <div v-if="isBranch" @click="toggle" :style="{ cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: '6px' }">
+        <span style="font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);">{{ caret }}</span>
+        <span style="font-weight: 600">{{ name }}:</span>
+        <span style="color: var(--muted); font-size: 12px;">{{ summary }}</span>
+      </div>
+      <div v-else style="display:flex; gap:6px;">
+        <span style="font-weight: 600">{{ name }}:</span>
+        <span>
+          <template v-if="isLeafUrl">
+            <a :href="String(value)" target="_blank" rel="noopener noreferrer">{{ String(value) }}</a>
+          </template>
+          <template v-else>
+            {{ leafText }}
+          </template>
+        </span>
+      </div>
+      <div v-if="isOpen" style="margin-top: 6px; display:grid; gap:6px;">
+        <tree-node v-for="(childVal, childKey) in children" :key="childKey" :name="childLabel(childKey)" :value="childVal" :depth="depth + 1"></tree-node>
+      </div>
+    </div>
+  </template>
+
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    // Click outside directive
+    const clickOutside = {
+      beforeMount(el, binding) {
+        el.__clickOutside__ = (e) => {
+          if (!(el === e.target || el.contains(e.target))) {
+            binding.value(e);
+          }
+        };
+        document.addEventListener('click', el.__clickOutside__, true);
+      },
+      unmounted(el) { document.removeEventListener('click', el.__clickOutside__, true); }
+    };
+
+    const JsonTree = {
+      name: 'json-tree',
+      template: document.getElementById('tpl-json-tree').innerHTML,
+      props: { data: { type: [Object, Array, String, Number, Boolean, null], required: true } },
+      computed: { rootName() { return 'root'; } }
+    };
+
+    const TreeNode = {
+      name: 'tree-node',
+      template: document.getElementById('tpl-tree-node').innerHTML,
+      props: { name: { type: String, required: true }, value: { required: true }, depth: { type: Number, default: 0 } },
+      data() { return { isOpen: this.depth < 1 }; },
+      computed: {
+        isBranch() { return typeof this.value === 'object' && this.value !== null; },
+        children() { return this.isArray ? this.value : this.value; },
+        isArray() { return Array.isArray(this.value); },
+        summary() {
+          if (this.isArray) return `[${this.value.length}]`;
+          if (this.isBranch) return `{${Object.keys(this.value).length}}`;
+          return '';
+        },
+        caret() { return this.isOpen ? '▼' : '▶'; },
+        isLeafUrl() {
+          return typeof this.value === 'string' && /^https?:\/\//i.test(this.value);
+        },
+        leafText() {
+          if (typeof this.value === 'string') return '"' + this.value + '"';
+          if (typeof this.value === 'number' || typeof this.value === 'boolean') return String(this.value);
+          if (this.value === null) return 'null';
+          try { return JSON.stringify(this.value); } catch { return String(this.value); }
+        }
+      },
+      methods: {
+        toggle() { if (this.isBranch) this.isOpen = !this.isOpen; },
+        childLabel(key) { return this.isArray ? '[' + key + ']' : key }
+      }
+    };
+
+    const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
+
+    createApp({
+      directives: { outside: clickOutside },
+      components: { JsonTree, TreeNode },
+      setup() {
+        const fileInput = ref(null);
+        const searchInput = ref(null);
+        const isDragOver = ref(false);
+        const errorMessage = ref('');
+        const rawData = ref(null);
+        const stats = reactive({ loaded: false, name: '', size: 0, sizeHuman: '' });
+
+        const rows = ref([]); // for array root
+        const columns = ref([]);
+        const visibleColumnsSet = ref(new Set());
+        const showCols = ref(false);
+        const sort = reactive({ key: '', dir: 'asc' });
+        const search = ref('');
+        const workspaceFilter = ref('');
+        const propertyNameFilter = ref('');
+        const pageSize = ref(Number(sessionStorage.getItem('jsonViewer.pageSize') || 25));
+        const viewMode = ref(sessionStorage.getItem('jsonViewer.viewMode') === 'cards' ? 'cards' : 'table');
+        const currentPage = ref(1);
+        const showModal = ref(false);
+        const modalRow = ref(null);
+
+        const isArrayRoot = computed(() => Array.isArray(rawData.value));
+        const isObjectRoot = computed(() => rawData.value && !Array.isArray(rawData.value) && typeof rawData.value === 'object');
+
+        const searchPlaceholder = computed(() => isArrayRoot.value ? 'Search rows (press /)' : 'Search not available (tree view)');
+
+        const visibleColumns = computed(() => columns.value.filter(c => visibleColumnsSet.value.has(c)));
+
+        // Folder browsing state (File System Access API)
+        const folderSupported = !!(window.showDirectoryPicker);
+        const folderHandle = ref(null);
+        const folderFiles = ref([]); // { name, size, handle }
+        const folderSearch = ref('');
+        const filteredFolderFiles = computed(() => {
+          const term = folderSearch.value.toLowerCase();
+          if (!term) return folderFiles.value;
+          return folderFiles.value.filter(f => f.name.toLowerCase().includes(term));
+        });
+
+        function guessWorkspaceColumn() {
+          const lower = columns.value.map(c => [c, String(c).toLowerCase()]);
+          const hit = lower.find(([_, l]) => l.includes('workspace')) || lower.find(([_, l]) => l === 'ws');
+          return hit ? hit[0] : '';
+        }
+        function guessPropertyNameColumn() {
+          const lower = columns.value.map(c => [c, String(c).toLowerCase()]);
+          const both = lower.find(([_, l]) => l.includes('property') && l.includes('name'));
+          if (both) return both[0];
+          const propTitle = lower.find(([_, l]) => l.startsWith('property') && l.includes('title'));
+          if (propTitle) return propTitle[0];
+          return ''; // avoid generic 'name' to prevent false positives
+        }
+        const workspaceColName = computed(() => isArrayRoot.value ? guessWorkspaceColumn() : '');
+        const propertyNameColName = computed(() => isArrayRoot.value ? guessPropertyNameColumn() : '');
+        const workspaceOptions = computed(() => {
+          if (!workspaceColName.value) return [];
+          const set = new Set();
+          for (const r of normalizedRows.value) {
+            const txt = stringifyForSearch(r[workspaceColName.value]).trim();
+            if (txt) set.add(txt);
+          }
+          return Array.from(set).sort((a,b)=>a.localeCompare(b));
+        });
+
+        const normalizedRows = computed(() => {
+          if (!isArrayRoot.value) return [];
+          return (rawData.value || []).map((item, idx) => ({ __rowId: idx + '-' + Math.random().toString(36).slice(2), ...item }));
+        });
+
+        function stringifyForSearch(value) {
+          if (value == null) return '';
+          if (typeof value === 'string') return value;
+          if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+          try { return JSON.stringify(value); } catch { return String(value); }
+        }
+
+        const filteredRows = computed(() => {
+          const term = search.value.toLowerCase();
+          const base = normalizedRows.value;
+          const wCol = workspaceColName.value;
+          const pCol = propertyNameColName.value;
+          const wFilter = workspaceFilter.value.trim().toLowerCase();
+          const pFilter = propertyNameFilter.value.trim().toLowerCase();
+          return base.filter(row => {
+            // workspace equals filter
+            if (wCol && wFilter) {
+              const wText = stringifyForSearch(row[wCol]).toLowerCase();
+              if (wText !== wFilter) return false;
+            }
+            // property name contains filter
+            if (pCol && pFilter) {
+              const pText = stringifyForSearch(row[pCol]).toLowerCase();
+              if (!pText.includes(pFilter)) return false;
+            }
+            if (!term) return true;
+            for (const key of Object.keys(row)) {
+              if (key === '__rowId') continue;
+              const text = stringifyForSearch(row[key]).toLowerCase();
+              if (text.includes(term)) return true;
+            }
+            return false;
+          });
+        });
+
+        const sortedRows = computed(() => {
+          const out = filteredRows.value.slice();
+          const key = sort.key;
+          if (!key) return out;
+          const dir = sort.dir === 'asc' ? 1 : -1;
+          out.sort((a, b) => {
+            const va = a[key];
+            const vb = b[key];
+            const sa = stringifyForSearch(va).toLowerCase();
+            const sb = stringifyForSearch(vb).toLowerCase();
+            if (sa < sb) return -1 * dir;
+            if (sa > sb) return 1 * dir;
+            return 0;
+          });
+          return out;
+        });
+
+        const totalPages = computed(() => Math.max(1, Math.ceil(sortedRows.value.length / pageSize.value)));
+        const pageStart = computed(() => (currentPage.value - 1) * pageSize.value);
+        const pageEnd = computed(() => Math.min(sortedRows.value.length, pageStart.value + pageSize.value));
+        const pagedRows = computed(() => sortedRows.value.slice(pageStart.value, pageEnd.value));
+
+        const pagesToShow = computed(() => {
+          const total = totalPages.value;
+          const cur = currentPage.value;
+          const radius = 2;
+          const start = Math.max(1, cur - radius);
+          const end = Math.min(total, cur + radius);
+          const arr = [];
+          for (let p = start; p <= end; p++) arr.push(p);
+          return arr;
+        });
+
+        function goToPage(p) {
+          const clamped = Math.min(Math.max(1, p), totalPages.value);
+          currentPage.value = clamped;
+        }
+
+        function persistPageSize() {
+          sessionStorage.setItem('jsonViewer.pageSize', String(pageSize.value));
+          currentPage.value = 1;
+        }
+
+        function toggleViewMode() {
+          viewMode.value = viewMode.value === 'table' ? 'cards' : 'table';
+          sessionStorage.setItem('jsonViewer.viewMode', viewMode.value);
+        }
+
+        function inferColumns(arr) {
+          const keys = new Set();
+          for (let i = 0; i < arr.length; i++) {
+            const row = arr[i];
+            if (row && typeof row === 'object' && !Array.isArray(row)) {
+              Object.keys(row).forEach(k => keys.add(k));
+            }
+            if (i > 2000) break; // limit scan for very large datasets
+          }
+          columns.value = Array.from(keys);
+          if (!columns.value.length) return;
+          const saved = sessionStorage.getItem('jsonViewer.visibleCols');
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              visibleColumnsSet.value = new Set(parsed.filter(k => columns.value.includes(k)));
+            } catch {}
+          }
+          if (visibleColumnsSet.value.size === 0) {
+            // default: show first 8 columns for readability
+            columns.value.forEach((c, i) => { if (i < 8) visibleColumnsSet.value.add(c); });
+          }
+        }
+
+        function toggleColumn(col, visible) {
+          const next = new Set(visibleColumnsSet.value);
+          if (visible) next.add(col); else next.delete(col);
+          visibleColumnsSet.value = next;
+          sessionStorage.setItem('jsonViewer.visibleCols', JSON.stringify(Array.from(next)));
+        }
+        function showAllColumns(visible) {
+          if (visible) visibleColumnsSet.value = new Set(columns.value);
+          else visibleColumnsSet.value = new Set();
+          sessionStorage.setItem('jsonViewer.visibleCols', JSON.stringify(Array.from(visibleColumnsSet.value)));
+        }
+
+        function sortBy(col) {
+          if (sort.key === col) {
+            sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sort.key = col;
+            sort.dir = 'asc';
+          }
+          currentPage.value = 1;
+        }
+
+        function cellText(val) {
+          if (val == null) return '';
+          if (typeof val === 'string') return val;
+          if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+          try { return JSON.stringify(val); } catch { return String(val); }
+        }
+        function isUrl(val) {
+          return typeof val === 'string' && /^https?:\/\//i.test(val);
+        }
+
+        // Owner helpers: detect nested ownerDetails or flat fields
+        function ownerInfo(row) {
+          // Prefer nested ownerDetails object if present
+          if (row && typeof row === 'object' && row.ownerDetails && typeof row.ownerDetails === 'object') {
+            const od = row.ownerDetails;
+            return {
+              name: od.name || '',
+              mobile: od.mobile || '',
+              email: od.email || ''
+            }
+          }
+          // Fallback to common flat fields
+          const nameKeys = ['ownerName','owner_name','owner','name','contactName','contact_name'];
+          const mobileKeys = ['ownerMobile','owner_mobile','mobile','phone','phoneNumber','phone_number','contact'];
+          const emailKeys = ['email','ownerEmail','owner_email','contactEmail','contact_email'];
+          const info = { name: '', mobile: '', email: '' };
+          for (const k of nameKeys) if (!info.name && k in row && row[k]) info.name = String(row[k]);
+          for (const k of mobileKeys) if (!info.mobile && k in row && row[k]) info.mobile = String(row[k]);
+          for (const k of emailKeys) if (!info.email && k in row && row[k]) info.email = String(row[k]);
+          if (!info.name && !info.mobile && !info.email) return null;
+          return info;
+        }
+        function initials(name) {
+          if (!name) return '👤';
+          const parts = name.trim().split(/\s+/).slice(0,2);
+          return parts.map(p=>p[0]?.toUpperCase()||'').join('') || '👤';
+        }
+        function telHref(mobile) {
+          return String(mobile).replace(/[^+\d]/g,'');
+        }
+        function whatsHref(mobile) {
+          const num = telHref(mobile);
+          return 'https://wa.me/' + num.replace(/^\+/, '');
+        }
+
+        function triggerFilePick() { fileInput.value && fileInput.value.click(); }
+        function onFilePicked(e) {
+          const f = e.target.files && e.target.files[0];
+          if (f) readFile(f);
+          e.target.value = '';
+        }
+        function onDrop(e) {
+          isDragOver.value = false;
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) readFile(f);
+        }
+
+        function readFile(file) {
+          errorMessage.value = '';
+          const reader = new FileReader();
+          reader.onerror = () => errorMessage.value = 'Failed to read file.';
+          reader.onload = () => {
+            try {
+              const text = String(reader.result || '');
+              const data = JSON.parse(text);
+              rawData.value = data;
+              stats.loaded = true;
+              stats.name = file.name;
+              stats.size = file.size || text.length;
+              stats.sizeHuman = humanSize(stats.size);
+              afterDataLoaded();
+            } catch (err) {
+              errorMessage.value = 'Invalid JSON: ' + (err && err.message ? err.message : 'Parse error');
+              rawData.value = null;
+            }
+          };
+          reader.readAsText(file);
+        }
+
+        // Open and list a folder's JSON files
+        async function openFolder() {
+          try {
+            const handle = await window.showDirectoryPicker();
+            folderHandle.value = handle;
+            await refreshFolder();
+          } catch (e) { /* user cancelled */ }
+        }
+        async function refreshFolder() {
+          if (!folderHandle.value) return;
+          const files = [];
+          for await (const [name, entry] of folderHandle.value.entries()) {
+            if (entry.kind === 'file' && name.toLowerCase().endsWith('.json')) {
+              const file = await entry.getFile();
+              files.push({ name, size: file.size, handle: entry });
+            }
+          }
+          files.sort((a,b)=>a.name.localeCompare(b.name));
+          folderFiles.value = files;
+        }
+        async function openFolderFile(f) {
+          try {
+            const file = await f.handle.getFile();
+            readFile(file);
+          } catch {}
+        }
+
+        function humanSize(bytes) {
+          const kb = 1024, mb = kb * 1024;
+          if (bytes >= mb) return (bytes / mb).toFixed(2) + ' MB';
+          if (bytes >= kb) return (bytes / kb).toFixed(1) + ' KB';
+          return bytes + ' B';
+        }
+
+        function afterDataLoaded() {
+          if (isArrayRoot.value) {
+            rows.value = rawData.value;
+            inferColumns(rows.value);
+            sort.key = '';
+            sort.dir = 'asc';
+            currentPage.value = 1;
+            workspaceFilter.value = '';
+            propertyNameFilter.value = '';
+          }
+        }
+
+        // Modal
+        function openModal(row) { modalRow.value = row; showModal.value = true; }
+        function closeModal() { showModal.value = false; modalRow.value = null; }
+        const prettyModalJson = computed(() => {
+          if (!modalRow.value) return '';
+          try { return JSON.stringify(stripMeta(modalRow.value), null, 2); } catch { return String(modalRow.value); }
+        });
+        function stripMeta(obj) {
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+            const { __rowId, ...rest } = obj; return rest;
+          }
+          return obj;
+        }
+        async function copyCurrentRow() {
+          try {
+            await navigator.clipboard.writeText(prettyModalJson.value);
+          } catch {}
+        }
+
+        // Download filtered
+        function downloadFiltered() {
+          const data = filteredRows.value.map(r => stripMeta(r));
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'filtered.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        // Keyboard shortcuts
+        function onKeydown(e) {
+          if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            if (searchInput.value) searchInput.value.focus();
+          }
+          if (e.key === 'Escape') {
+            if (showModal.value) closeModal();
+          }
+        }
+
+        onMounted(() => {
+          window.addEventListener('keydown', onKeydown);
+        });
+
+        watch([search, () => sort.key, () => sort.dir, workspaceFilter, propertyNameFilter], () => { currentPage.value = 1; });
+
+        return {
+          fileInput, searchInput,
+          isDragOver, errorMessage,
+          rawData, stats,
+          rows, columns, visibleColumnsSet, visibleColumns, showCols,
+          isArrayRoot, isObjectRoot,
+          sort, search, pageSize, currentPage, pagedRows, filteredRows, totalPages, pageStart, pageEnd, pagesToShow,
+          viewMode,
+          workspaceColName, propertyNameColName, workspaceFilter, propertyNameFilter, workspaceOptions,
+          searchPlaceholder,
+          triggerFilePick, onFilePicked, onDrop,
+          folderSupported, folderHandle, folderFiles, folderSearch, filteredFolderFiles, openFolder, refreshFolder, openFolderFile,
+          toggleColumn, showAllColumns, sortBy, cellText, isUrl,
+          ownerInfo, initials, telHref, whatsHref,
+          goToPage, persistPageSize,
+          toggleViewMode,
+          showModal, modalRow, openModal, closeModal, prettyModalJson, copyCurrentRow,
+          downloadFiltered
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
+
+
